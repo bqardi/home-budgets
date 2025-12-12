@@ -3,7 +3,9 @@ import { Suspense } from "react";
 
 async function RecurringData() {
   const supabase = await createClient();
-  const { data: recurring } = await supabase.from("recurring_expenses").select();
+  const { data: recurring } = await supabase
+    .from("recurring_expenses")
+    .select();
 
   return <pre>{JSON.stringify(recurring, null, 2)}</pre>;
 }
@@ -15,4 +17,3 @@ export default function Recurring() {
     </Suspense>
   );
 }
-

@@ -18,11 +18,10 @@ export default async function InvitePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  
+
   return (
     <Suspense fallback={<div>Loading invite...</div>}>
       <InviteData token={token} />
     </Suspense>
   );
 }
-

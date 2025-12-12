@@ -3,7 +3,10 @@ import { Suspense } from "react";
 
 async function HouseholdSettingsData() {
   const supabase = await createClient();
-  const { data: household } = await supabase.from("households").select().single();
+  const { data: household } = await supabase
+    .from("households")
+    .select()
+    .single();
 
   return <pre>{JSON.stringify(household, null, 2)}</pre>;
 }
@@ -15,4 +18,3 @@ export default function HouseholdSettings() {
     </Suspense>
   );
 }
-
