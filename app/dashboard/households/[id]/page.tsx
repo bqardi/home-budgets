@@ -61,7 +61,7 @@ async function HouseholdBudget({
   const { data: entries, error: entriesError } = await getEntries(
     householdId,
     startDate,
-    endDate,
+    endDate
   );
 
   // Fetch categories and accounts
@@ -134,9 +134,7 @@ async function HouseholdBudget({
         <Card>
           <CardHeader>
             <CardTitle>Expenses</CardTitle>
-            <CardDescription>
-              Total expenses for {periodLabel}
-            </CardDescription>
+            <CardDescription>Total expenses for {periodLabel}</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-red-600">
@@ -216,4 +214,3 @@ export default async function HouseholdBudgetPage({
     </Suspense>
   );
 }
-
