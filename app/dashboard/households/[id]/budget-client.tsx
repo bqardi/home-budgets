@@ -4,18 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { EntryForm } from "@/components/entry/entry-form";
-
-interface Category {
-  id: string;
-  name: string;
-  type: string;
-}
-
-interface Account {
-  id: string;
-  name: string;
-  type: string;
-}
+import type { Category } from "@/app/actions/categories";
+import type { Account } from "@/app/actions/accounts";
 
 export function BudgetClient({
   householdId,

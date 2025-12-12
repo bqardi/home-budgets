@@ -14,18 +14,10 @@ import {
 } from "@/components/ui/dialog";
 import { createEntry, updateEntry, type Entry } from "@/app/actions/entries";
 import { useRouter } from "next/navigation";
-
-interface Category {
-  id: string;
-  name: string;
-  type: string;
-}
-
-interface Account {
-  id: string;
-  name: string;
-  type: string;
-}
+import { CategoryForm } from "@/components/category/category-form";
+import { AccountForm } from "@/components/account/account-form";
+import type { Category } from "@/app/actions/categories";
+import type { Account } from "@/app/actions/accounts";
 
 interface EntryFormProps {
   householdId: string;
@@ -34,6 +26,8 @@ interface EntryFormProps {
   accounts: Account[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCategoriesChange?: (categories: Category[]) => void;
+  onAccountsChange?: (accounts: Account[]) => void;
 }
 
 export function EntryForm({
@@ -43,10 +37,25 @@ export function EntryForm({
   accounts,
   open,
   onOpenChange,
+  onCategoriesChange,
+  onAccountsChange,
 }: EntryFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localCategories, setLocalCategories] =
+    useState<Category[]>(categories);
+  const [localAccounts, setLocalAccounts] = useState<Account[]>(accounts);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [showAccountForm, setShowAccountForm] = useState(false);
+
+  useEffect(() => {
+    setLocalCategories(categories);
+  }, [categories]);
+
+  useEffect(() => {
+    setLocalAccounts(accounts);
+  }, [accounts]);
 
   const [formData, setFormData] = useState({
     type: "expense" as "income" | "expense",
@@ -80,9 +89,29 @@ export function EntryForm({
     setError(null);
   }, [entry, open]);
 
-  const filteredCategories = categories.filter(
-    (cat) => cat.type === formData.type,
+  const filteredCategories = localCategories.filter(
+    (cat) => cat.type === formData.type
   );
+
+  const handleCategoryCreated = (newCategory: Category) => {
+    const updated = [...localCategories, newCategory];
+    setLocalCategories(updated);
+    setFormData({ ...formData, category_id: newCategory.id });
+    if (onCategoriesChange) {
+      onCategoriesChange(updated);
+    }
+    router.refresh();
+  };
+
+  const handleAccountCreated = (newAccount: Account) => {
+    const updated = [...localAccounts, newAccount];
+    setLocalAccounts(updated);
+    setFormData({ ...formData, account_id: newAccount.id });
+    if (onAccountsChange) {
+      onAccountsChange(updated);
+    }
+    router.refresh();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,12 +233,26 @@ export function EntryForm({
 
             <div className="grid gap-2">
               <Label htmlFor="category_id">Category</Label>
+              <p className="text-sm text-muted-foreground">
+                Categorize this transaction (e.g., Groceries, Salary, Rent)
+              </p>
               <select
                 id="category_id"
                 value={formData.category_id}
-                onChange={(e) =>
-                  setFormData({ ...formData, category_id: e.target.value })
-                }
+                onChange={(e) => {
+                  if (e.target.value === "__create_new__") {
+                    setShowCategoryForm(true);
+                    // Reset select to previous value
+                    setTimeout(() => {
+                      const select = document.getElementById(
+                        "category_id"
+                      ) as HTMLSelectElement;
+                      if (select) select.value = formData.category_id;
+                    }, 0);
+                  } else {
+                    setFormData({ ...formData, category_id: e.target.value });
+                  }
+                }}
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 required
               >
@@ -219,26 +262,47 @@ export function EntryForm({
                     {category.name}
                   </option>
                 ))}
+                <option value="__create_new__" className="font-semibold">
+                  + Create new category...
+                </option>
               </select>
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="account_id">Account</Label>
+              <p className="text-sm text-muted-foreground">
+                Select the account this transaction affects (e.g., Checking,
+                Credit Card)
+              </p>
               <select
                 id="account_id"
                 value={formData.account_id}
-                onChange={(e) =>
-                  setFormData({ ...formData, account_id: e.target.value })
-                }
+                onChange={(e) => {
+                  if (e.target.value === "__create_new__") {
+                    setShowAccountForm(true);
+                    // Reset select to previous value
+                    setTimeout(() => {
+                      const select = document.getElementById(
+                        "account_id"
+                      ) as HTMLSelectElement;
+                      if (select) select.value = formData.account_id;
+                    }, 0);
+                  } else {
+                    setFormData({ ...formData, account_id: e.target.value });
+                  }
+                }}
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 required
               >
                 <option value="">Select an account</option>
-                {accounts.map((account) => (
+                {localAccounts.map((account) => (
                   <option key={account.id} value={account.id}>
                     {account.name}
                   </option>
                 ))}
+                <option value="__create_new__" className="font-semibold">
+                  + Create new account...
+                </option>
               </select>
             </div>
 
@@ -276,7 +340,22 @@ export function EntryForm({
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <CategoryForm
+        householdId={householdId}
+        category={null}
+        open={showCategoryForm}
+        onOpenChange={setShowCategoryForm}
+        onSuccess={handleCategoryCreated}
+      />
+
+      <AccountForm
+        householdId={householdId}
+        account={null}
+        open={showAccountForm}
+        onOpenChange={setShowAccountForm}
+        onSuccess={handleAccountCreated}
+      />
     </Dialog>
   );
 }
-
