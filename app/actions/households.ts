@@ -2,7 +2,6 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 export interface Household {
   id: string;
@@ -13,7 +12,7 @@ export interface Household {
 
 export async function createHousehold(formData: FormData) {
   const supabase = await createClient();
-  
+
   // Get current user
   const {
     data: { user },
@@ -49,7 +48,7 @@ export async function createHousehold(formData: FormData) {
 
 export async function updateHousehold(formData: FormData) {
   const supabase = await createClient();
-  
+
   // Get current user
   const {
     data: { user },
@@ -106,7 +105,7 @@ export async function updateHousehold(formData: FormData) {
 
 export async function deleteHousehold(id: string) {
   const supabase = await createClient();
-  
+
   // Get current user
   const {
     data: { user },
@@ -149,7 +148,7 @@ export async function deleteHousehold(id: string) {
 
 export async function getHouseholds() {
   const supabase = await createClient();
-  
+
   const {
     data: { user },
     error: authError,
@@ -170,4 +169,3 @@ export async function getHouseholds() {
 
   return { data, error: null };
 }
-
